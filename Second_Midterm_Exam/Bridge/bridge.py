@@ -1,71 +1,52 @@
 from abc import ABC, abstractmethod
-import math
 
-
-class Renderer(ABC):
+# Implementation
+class Device(ABC):
     @abstractmethod
-    def draw_polygon(self, points: list[tuple[float, float]]) -> None:
+    def power(self) -> None:
         pass
 
     @abstractmethod
-    def draw_ellipse(self, cx: float, cy: float, rx: float, ry: float) -> None:
+    def set_volume(self, v: int) -> None:
         pass
 
-class VectorRenderer(Renderer):
-    def draw_polygon(self, points):
-        pts = " ".join(f"{x},{y}" for x, y in points)
-        print(f"[SVG] <polygon points='{pts}'/>")
+class TV(Device):
+    def power(self):
+        print("TV on")
 
-    def draw_ellipse(self, cx, cy, rx, ry):
-        print(f"[SVG] <ellipse cx='{cx}' cy='{cy}' rx='{rx}' ry='{ry}'/>")
+    def set_volume(self, v):
+        print(f"TV volume {v}")
 
-class RasterRenderer(Renderer):
-    def draw_polygon(self, points):
-        print(f"[Pixels] Filling polygon with {len(points)} vertices: {points}")
+class Radio(Device):
+    def power(self):
+        print("Radio on")
 
-    def draw_ellipse(self, cx, cy, rx, ry):
-        print(f"[Pixels] Filling ellipse at ({cx}, {cy}), radius {rx}x{ry}")
+    def set_volume(self, v):
+        print(f"Radio volume {v}")
 
-class Shape(ABC):
-    def __init__(self, renderer: Renderer):
-        self.renderer = renderer
+class Speaker(Device):
+    def power(self):
+        print("Speaker on")
 
-    @abstractmethod
-    def draw(self) -> None:
-        pass
+    def set_volume(self, v):
+        print(f"Speaker volume {v}")
 
-class Circle(Shape):
-    def __init__(self, renderer, x, y, r):
-        super().__init__(renderer)
+# Abstraction
+class RemoteControl:
+    def __init__(self, device: Device):
+        self.device = device
 
-        self.x, self.y, self.radius = x, y, r
+    def turn_on(self):
+        self.device.power()
 
-    def draw(self):
-        self.renderer.draw_ellipse(self.x, self.y, self.radius, self.radius)
+class AdvancedRemoteControl(RemoteControl):
+    def mute(self):
+        self.device.set_volume(0)
 
-class Square(Shape):
-    def __init__(self, renderer, x, y, side):
-        super().__init__(renderer)
+tv = TV()
+remote = AdvancedRemoteControl(tv)
+remote.turn_on()
+remote.mute()
 
-        self.x, self.y, self.side = x, y, side
-
-    def draw(self):
-        x, y, s = self.x, self.y, self.side
-
-        self.renderer.draw_polygon([(x, y), (x + s, y), (x + s, y + s), (x, y + s)])
-
-class Triangle(Shape):
-    def __init__(self, renderer, x, y, side):
-        super().__init__(renderer)
-        self.x, self.y, self.side = x, y, side
-
-    def draw(self):
-        h = self.side * math.sqrt(3) / 2
-        x, y, s = self.x, self.y, self.side
-        self.renderer.draw_polygon([(x, y), (x + s, y), (x + s/2, y - h)])
-
-if __name__ == '__main__':
-    for r in (VectorRenderer(), RasterRenderer()):
-        for shape in (Circle(r, 10, 10, 5), Square(r, 0, 0, 4), Triangle(r, 0, 10, 6)):
-            shape.draw()
-
+AdvancedRemoteControl(Radio()).turn_on()
+AdvancedRemoteControl(Speaker()).mute()

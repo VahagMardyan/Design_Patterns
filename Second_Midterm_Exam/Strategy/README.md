@@ -1,5 +1,7 @@
 # Sorting algorithms tester
 
+This pattern is not related to II midterm.
+
 ## File Structure
 
 ```txt

@@ -2,33 +2,42 @@ from abc import ABC, abstractmethod
 
 class PaymentProcessor(ABC):
     @abstractmethod
-    def pay(self, amount: float) -> None:
+    def pay(self, amount: float):
         pass
 
-class StripePaymentProcessor(PaymentProcessor):
-    def pay(self, amount: float) -> None:
-        print(f"Processing payment of {amount:.2f} via Stripe.")
+class LocalProcessor(PaymentProcessor):
+    def pay(self, amount: float):
+        print(f"Paid {amount}")
 
-class PayPalService:
-    def send_payment(self, amount_in_cents: int, currency: str) -> None:
-        print(f"PayPal Service: Sent {amount_in_cents} cents in {currency}.")
+class PayPalSystem:
+    def pay_with_paypal(self, amount: float):
+        print(f"PayPal {amount}")
+
+class StripeAPI:
+    def make_payment(self, cents: float):
+        print(f"Stripe {cents / 100}")
+
+class StripeAdapter(PaymentProcessor):
+    def __init__(self, stripe: StripeAPI):
+        self.stripe = stripe
+
+    def pay(self, amount):
+        self.stripe.make_payment(amount * 100)
 
 class PayPalAdapter(PaymentProcessor):
-    def __init__(self, paypal_service: PayPalService, currency: str = 'USD'):
-        self._paypal_service = paypal_service
-        self._currency = currency
+    def __init__(self, paypal: PayPalSystem):
+        self.paypal = paypal
 
-    def pay(self, amount: float) -> None:
-        amount_in_cents = int(amount * 100)
-        self._paypal_service.send_payment(amount_in_cents, self._currency)
+    def pay(self, amount):
+        self.paypal.pay_with_paypal(amount)
 
-def checkout(processor: PaymentProcessor, total: float) -> None:
-    processor.pay(total)
+def checkout(p: PaymentProcessor, amount: float):
+    p.pay(amount)
 
-stripe = StripePaymentProcessor()
-checkout(stripe, 49.99)
+local_p = LocalProcessor()
+stripe = StripeAPI()
+paypal = PayPalSystem()
 
-paypal_service = PayPalService()
-paypal_adapter = PayPalAdapter(paypal_service=paypal_service)
-checkout(paypal_adapter, 49.99)
-
+checkout(local_p, 1000) # Paid 1000
+checkout(StripeAdapter(stripe), 5000) # Stripe 5000.0
+checkout(PayPalAdapter(paypal), 500) # PayPal 500

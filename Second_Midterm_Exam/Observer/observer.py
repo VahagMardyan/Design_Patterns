@@ -1,89 +1,42 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from datetime import datetime
 
-@dataclass
-class Transaction:
-    amount: float
-    description: str
-    timestamp: datetime
-
-# Observer Interface
-class TransactionObserver(ABC):
+class Observer(ABC):
     @abstractmethod
-    def update(self, account: "BankAccount", tx: Transaction) -> None:
+    def update(self, t: int):
         pass
 
-# Subject
-class BankAccount:
-    def __init__(self, owner: str, balance: float = 0.0):
-        self.owner = owner
-        self.balance = balance
-        self._observers: list[TransactionObserver] = []
+class PhoneDisplay(Observer):
+    def update(self, t):
+        print(f"Phone {t} °C")
 
-    def attach(self, observer: TransactionObserver) -> None:
-        if observer not in self._observers:
-            self._observers.append(observer)
+class WebDisplay(Observer):
+    def update(self, t):
+        print(f"Web {t} °C")
 
-    def detach(self, observer: TransactionObserver) -> None:
-        self._observers.remove(observer)
-
-    def _notify(self, tx: Transaction) -> None:
-        for obs in list(self._observers):
-            obs.update(self, tx)
-
-    def deposit(self, amount: float, description: str = "Deposit") -> None:
-        self.balance += amount
-        self._notify(Transaction(amount, description, datetime.now()))
-
-    def withdraw(self, amount: float, description: str = "Withdrawal") -> None:
-        if amount > self.balance:
-            raise ValueError("Insufficient funds")
-
-        self.balance -= amount
-        self._notify(Transaction(-amount, description, datetime.now()))
-
-class SmsNotifier(TransactionObserver):
-    def update(self, account, tx):
-        sign = "+" if tx.amount > 0 else ''
-        print(f"[SMS to {account.owner}] {sign}{tx.amount:,.0f} AMD "
-              f"({tx.description}). Balance: {account.balance:,.0f} AMD")
-
-class FraudDetector(TransactionObserver):
-    def __init__(self, limit: float):
-        self.limit = limit
-
-    def update(self, account, tx):
-        if tx.amount < 0 and abs(tx.amount) > self.limit:
-            print(f"[FRAUD ALERT] Large withdrawal of {abs(tx.amount):,.0f} AMD "
-                  f"from {account.owner}'s account!")
-
-class AuditLog(TransactionObserver):
+class WeatherStation:
     def __init__(self):
-        self.entries: list[str] = []
+        self.observers: list[Observer] = []
 
-    def update(self, account, tx):
-        entry = f"{tx.timestamp:%H:%M:%S} | {account.owner} | {tx.amount:+,.0f} | {tx.description}"
-        self.entries.append(entry)
+    def attach(self, o: Observer):
+        self.observers.append(o)
 
-# Client
-if __name__ == '__main__':
-    account = BankAccount(owner="Vahag", balance=100_000)
+    def detach(self, o: Observer):
+        self.observers.remove(o)
 
-    sms = SmsNotifier()
-    fraud = FraudDetector(limit=200_000)
-    audit = AuditLog()
+    def _notify(self, t: int):
+        for o in self.observers:
+            o.update(t)
 
-    account.attach(sms)
-    account.attach(fraud)
-    account.attach(audit)
+    def set_temperature(self, t: int):
+        self._notify(t)
 
-    account.deposit(500_000, 'Salary')
-    account.withdraw(350_000, 'Transfer to unknown card')
-
-    account.detach(sms)
-    account.withdraw(5000, 'Coffee')
-
-    print("\nAudit Log:")
-    for line in audit.entries:
-        print(" ", line)
+station = WeatherStation()
+station.attach(PhoneDisplay())
+web = WebDisplay()
+station.attach(web)
+station.set_temperature(12)
+# Phone 12 °C
+# Web 12 °C
+station.detach(web)
+station.set_temperature(15)
+# Phone 15 °C

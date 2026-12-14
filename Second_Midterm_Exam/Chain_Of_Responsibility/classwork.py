@@ -11,7 +11,7 @@ class AtmHandler:
             print(f"Cannot withdraw {amt} more, please enter a correct amount")
 
 class DenominationHandler(AtmHandler):
-    def __init__(self, value: int, successor: AtmHandler = None):
+    def __init__(self, value: int, successor: AtmHandler | None = None):
         super().__init__(successor)
         self.value = value
 
@@ -35,4 +35,3 @@ if __name__ == '__main__':
         print(f"Please withdraw {amount} Dollar")
         atm.handle_request(amount)
         print()
-
