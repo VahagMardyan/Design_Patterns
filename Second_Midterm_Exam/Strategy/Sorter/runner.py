@@ -7,7 +7,7 @@ from typing import Generator
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from sorter_strategy import (
+from Design_Patterns.Second_Midterm_Exam.Strategy.Sorter.sorter_strategy import (
     BubbleSort,
     InsertionSort,
     SelectionSort,

@@ -1,7 +1,7 @@
 """
 Test Bench
 """
-from runner import Runner
+from Design_Patterns.Second_Midterm_Exam.Strategy.Sorter.runner import Runner
 
 if __name__ == "__main__":
     rn = Runner()
